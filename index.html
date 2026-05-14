@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VoyageZen - Votre évasion élégante</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+    <nav class="navbar navbar-expand-lg sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">VoyageZen</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto align-items-center">
+                    <li class="nav-item"><a class="nav-link px-3" href="index.html">Accueil</a></li>
+                    <li class="nav-item"><a class="nav-link px-3" href="#offres">Destinations</a></li>
+                    <li class="nav-item ms-lg-3" id="authSection">
+                        <a href="login.php" class="btn btn-outline-dark btn-sm rounded-pill px-4 me-2">Connexion</a>
+                        <a href="register.php" class="btn btn-primary btn-sm rounded-pill px-4">S'inscrire</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <header class="hero-section">
+        <div class="container">
+            <h1 class="display-3 fw-bold mb-3">L'art de voyager sereinement</h1>
+            <p class="lead mb-5">Découvrez une sélection exclusive de séjours et de vols pour des moments inoubliables.</p>
+            <div class="row justify-content-center">
+                <div class="col-md-8">
+                    <div class="search-bar d-flex align-items-center">
+                        <i class="bi bi-search ms-2 text-terracotta"></i>
+                        <input type="text" id="searchInput" class="form-control" placeholder="Rechercher une destination, un hôtel ou un vol...">
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="container my-5" id="offres">
+        <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-5">
+            <h2 class="fw-bold text-terracotta mb-3 mb-md-0">Nos Collections</h2>
+            <div class="btn-group shadow-sm rounded-pill overflow-hidden" role="group">
+                <button type="button" class="btn btn-white filter-btn active" data-type="all">Tout</button>
+                <button type="button" class="btn btn-white filter-btn" data-type="hotel">Hôtels</button>
+                <button type="button" class="btn btn-white filter-btn" data-type="vol">Vols</button>
+            </div>
+        </div>
+
+        <div id="offresContainer" class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+            <!-- Injected by JS -->
+        </div>
+    </main>
+
+    <footer class="footer">
+        <div class="container">
+            <div class="row g-4">
+                <div class="col-lg-4">
+                    <h3 class="navbar-brand mb-4">VoyageZen</h3>
+                    <p>Nous créons des expériences de voyage uniques, alliant luxe, confort et authenticité pour les voyageurs exigeants.</p>
+                </div>
+                <div class="col-lg-2 offset-lg-2">
+                    <h5 class="fw-bold mb-4">Liens</h5>
+                    <ul class="list-unstyled">
+                        <li class="mb-2"><a href="#" class="text-decoration-none text-muted">À propos</a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none text-muted">Destinations</a></li>
+                        <li class="mb-2"><a href="#" class="text-decoration-none text-muted">Contact</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-4">
+                    <h5 class="fw-bold mb-4">Newsletter</h5>
+                    <div class="input-group mb-3">
+                        <input type="text" class="form-control rounded-start-pill border-0" placeholder="Votre email">
+                        <button class="btn btn-primary rounded-end-pill px-4" type="button">OK</button>
+                    </div>
+                </div>
+            </div>
+            <hr class="my-5 opacity-10">
+            <p class="text-center small mb-0">&copy; 2026 VoyageZen. Tous droits réservés.</p>
+        </div>
+    </footer>
+
+    <!-- Modal Réservation -->
+    <div class="modal fade" id="reservationModal" tabindex="-1">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content border-0 shadow-lg rounded-4">
+                <div class="modal-header border-0 pt-4 px-4">
+                    <h5 class="modal-title fw-bold text-terracotta">Confirmer la réservation</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body p-4" id="modalContent">
+                    <!-- Injected by JS -->
+                </div>
+                <div class="modal-footer border-0 pb-4 px-4">
+                    <button type="button" class="btn btn-light rounded-pill px-4" data-bs-dismiss="modal">Annuler</button>
+                    <button type="button" id="confirmBooking" class="btn btn-primary rounded-pill px-4">Confirmer le paiement</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="assets/js/app.js"></script>
+</body>
+</html>

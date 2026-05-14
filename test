@@ -1,0 +1,269 @@
+1. Gestion du Profil Client
+
+Backend (PHP : api/update_profile.php)
+
+PHP
+
+
+<?php
+header('Content-Type: application/json');
+require_once '../classes/db.php';
+require_once '../classes/Auth.php';
+
+if (!Auth::isLoggedIn()) {
+    http_response_code(401 );
+    echo json_encode(['status' => 'error', 'message' => 'Non autorisé']);
+    exit();
+}
+
+$data = json_decode(file_get_contents('php://input'), true);
+$userId = $_SESSION['user_id'];
+
+try {
+    $db = Database::getInstance()->getConnection();
+    $db->beginTransaction();
+
+    // Mise à jour table utilisateurs
+    $stmt = $db->prepare("UPDATE utilisateurs SET nom = ?, prenom = ?, email = ? WHERE id = ?");
+    $stmt->execute([$data['nom'], $data['prenom'], $data['email'], $userId]);
+
+    // Mise à jour table clients
+    $stmtClient = $db->prepare("UPDATE clients SET telephone = ? WHERE utilisateur_id = ?");
+    $stmtClient->execute([$data['telephone'], $userId]);
+
+    // Mise à jour mot de passe si fourni
+    if (!empty($data['password'])) {
+        $hashed = password_hash($data['password'], PASSWORD_DEFAULT);
+        $stmtPass = $db->prepare("UPDATE utilisateurs SET mot_de_passe = ? WHERE id = ?");
+        $stmtPass->execute([$hashed, $userId]);
+    }
+
+    $db->commit();
+    
+    // Mise à jour de la session
+    $_SESSION['user_nom'] = $data['nom'];
+    $_SESSION['user_prenom'] = $data['prenom'];
+
+    echo json_encode(['status' => 'success', 'message' => 'Profil mis à jour']);
+} catch (Exception $e) {
+    if ($db->inTransaction()) $db->rollBack();
+    http_response_code(500 );
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+}
+
+
+
+Frontend (JS : assets/js/profile.js)
+
+JavaScript
+
+
+const updateProfile = async (formData) => {
+    try {
+        const response = await fetch('api/update_profile.php', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(formData)
+        });
+        
+        const result = await response.json();
+        if (result.status === 'success') {
+            alert('Profil mis à jour avec succès !');
+        } else {
+            alert('Erreur : ' + result.message);
+        }
+    } catch (error) {
+        console.error('Erreur lors de la mise à jour:', error);
+    }
+};
+
+
+
+
+
+
+2. Recherche Avancée et Codes Promo
+
+Backend (PHP : api/check_promo.php)
+
+PHP
+
+
+<?php
+header('Content-Type: application/json');
+require_once '../classes/db.php';
+
+$code = $_GET['code'] ?? '';
+
+try {
+    $db = Database::getInstance()->getConnection();
+    $stmt = $db->prepare("SELECT * FROM codes_promo WHERE code = ? AND date_expiration >= CURDATE() AND est_actif = 1");
+    $stmt->execute([$code]);
+    $promo = $stmt->fetch();
+
+    if ($promo) {
+        echo json_encode(['status' => 'success', 'remise' => $promo->taux_remise]);
+    } else {
+        echo json_encode(['status' => 'error', 'message' => 'Code invalide ou expiré']);
+    }
+} catch (Exception $e) {
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+}
+
+
+
+Frontend (JS : assets/js/booking.js)
+
+JavaScript
+
+
+// Recherche avancée avec .filter()
+const filterOffres = (offres, criteria) => {
+    return offres.filter(o => {
+        const matchDest = o.titre.toLowerCase().includes(criteria.dest.toLowerCase());
+        const matchBudget = criteria.budget ? o.prix_unitaire <= criteria.budget : true;
+        const matchType = criteria.type === 'all' ? true : o.type === criteria.type;
+        return matchDest && matchBudget && matchType;
+    });
+};
+
+// Application du code promo
+const applyPromo = async (code, prixInitial) => {
+    const response = await fetch(`api/check_promo.php?code=${code}`);
+    const result = await response.json();
+    
+    if (result.status === 'success') {
+        const remise = result.remise;
+        const nouveauPrix = prixInitial * (1 - remise / 100);
+        return { success: true, nouveauPrix, remise };
+    }
+    return { success: false, message: result.message };
+};
+
+
+
+
+
+
+3. Historique et Export PDF
+
+Backend (PHP : api/get_history.php)
+
+PHP
+
+
+<?php
+header('Content-Type: application/json');
+require_once '../classes/db.php';
+require_once '../classes/Auth.php';
+
+Auth::check();
+$clientId = $_SESSION['user_id'];
+
+try {
+    $db = Database::getInstance()->getConnection();
+    $stmt = $db->prepare("
+        SELECT r.*, o.titre, p.reference_transaction 
+        FROM reservations r 
+        JOIN offres o ON r.offre_id = o.id 
+        LEFT JOIN paiements p ON r.id = p.reservation_id 
+        WHERE r.client_id = ? 
+        ORDER BY r.date_res DESC
+    ");
+    $stmt->execute([$clientId]);
+    echo json_encode(['status' => 'success', 'data' => $stmt->fetchAll()]);
+} catch (Exception $e) {
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+}
+
+
+
+Export Facture (PHP : export_facture.php)
+
+PHP
+
+
+<?php
+require_once 'classes/db.php';
+require_once 'classes/Auth.php';
+require_once 'vendor/fpdf/fpdf.php';
+
+Auth::check();
+$resId = $_GET['id'];
+
+$db = Database::getInstance()->getConnection();
+$stmt = $db->prepare("SELECT r.*, o.titre, u.nom, u.prenom FROM reservations r JOIN offres o ON r.offre_id = o.id JOIN utilisateurs u ON r.client_id = u.id WHERE r.id = ? AND r.client_id = ?");
+$stmt->execute([$resId, $_SESSION['user_id']]);
+$res = $stmt->fetch();
+
+if (!$res) exit("Accès refusé");
+
+$pdf = new FPDF();
+$pdf->AddPage();
+$pdf->SetFont('Arial', 'B', 16);
+$pdf->Cell(0, 10, 'FACTURE VOYAGEZEN', 0, 1, 'C');
+$pdf->Ln(10);
+$pdf->SetFont('Arial', '', 12);
+$pdf->Cell(0, 10, "Client : {$res->prenom} {$res->nom}", 0, 1);
+$pdf->Cell(0, 10, "Destination : {$res->titre}", 0, 1);
+$pdf->Cell(0, 10, "Date : {$res->date_res}", 0, 1);
+$pdf->Cell(0, 10, "Montant Total : {$res->prix_total} EUR", 0, 1);
+$pdf->Output('D', "Facture_VoyageZen_{$resId}.pdf");
+
+
+
+
+
+
+4. Gestion Administrateur
+
+Validation de Réservation (PHP : api/admin_validate_res.php)
+
+PHP
+
+
+<?php
+header('Content-Type: application/json');
+require_once '../classes/db.php';
+require_once '../classes/Auth.php';
+
+Auth::checkAdmin();
+
+$data = json_decode(file_get_contents('php://input'), true);
+$resId = $data['id'];
+$newStatut = $data['statut']; // 'validee' ou 'rejetee'
+
+try {
+    $db = Database::getInstance()->getConnection();
+    $stmt = $db->prepare("UPDATE reservations SET statut = ? WHERE id = ?");
+    $stmt->execute([$newStatut, $resId]);
+
+    echo json_encode(['status' => 'success', 'message' => "Réservation $newStatut"]);
+} catch (Exception $e) {
+    echo json_encode(['status' => 'error', 'message' => $e->getMessage()]);
+}
+
+
+
+Statistiques avec .reduce() (JS : assets/js/admin_stats.js)
+
+JavaScript
+
+
+const calculateStats = (reservations) => {
+    // 1. Revenus totaux
+    const totalRevenus = reservations
+        .filter(r => r.statut === 'validee')
+        .reduce((sum, r) => sum + parseFloat(r.prix_total), 0);
+
+    // 2. Nombre de réservations par statut
+    const statsByStatut = reservations.reduce((acc, r) => {
+        acc[r.statut] = (acc[r.statut] || 0) + 1;
+        return acc;
+    }, {});
+
+    return { totalRevenus, statsByStatut };
+};
+
+
+

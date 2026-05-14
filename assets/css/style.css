@@ -1,0 +1,117 @@
+/* VoyageZen - Thème Nude & Élégant */
+
+:root {
+    --nude-beige: #f5ebe0;
+    --soft-cream: #fefae0;
+    --warm-sand: #e3d5ca;
+    --terracotta: #d4a373;
+    --deep-earth: #603808;
+    --text-main: #4a4e69;
+    --white: #ffffff;
+}
+
+body {
+    font-family: 'Poppins', sans-serif;
+    background-color: var(--soft-cream);
+    color: var(--text-main);
+}
+
+.navbar {
+    background-color: var(--white) !important;
+    border-bottom: 1px solid var(--warm-sand);
+    padding: 15px 0;
+}
+
+.navbar-brand {
+    font-weight: 800;
+    color: var(--terracotta) !important;
+    text-transform: uppercase;
+    letter-spacing: 2px;
+}
+
+.hero-section {
+    background: linear-gradient(rgba(245, 235, 224, 0.7), rgba(245, 235, 224, 0.7)), url('https://images.unsplash.com/photo-1473116763249-2faaef81ccda?auto=format&fit=crop&w=1350&q=80');
+    background-size: cover;
+    background-position: center;
+    color: var(--deep-earth);
+    padding: 120px 0;
+    margin-bottom: 50px;
+    text-align: center;
+}
+
+.card {
+    border: none;
+    border-radius: 20px;
+    overflow: hidden;
+    transition: all 0.4s ease;
+    background-color: var(--white);
+    box-shadow: 0 10px 25px rgba(212, 163, 115, 0.1);
+}
+
+.card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 15px 35px rgba(212, 163, 115, 0.2);
+}
+
+.card-img-top {
+    height: 240px;
+    object-fit: cover;
+}
+
+.badge-type {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    padding: 6px 16px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.badge-hotel { background-color: var(--terracotta); color: white; }
+.badge-vol { background-color: var(--warm-sand); color: var(--deep-earth); }
+
+.btn-primary {
+    background-color: var(--terracotta);
+    border: none;
+    border-radius: 30px;
+    padding: 12px 28px;
+    font-weight: 600;
+    color: white;
+    transition: all 0.3s;
+}
+
+.btn-primary:hover {
+    background-color: var(--deep-earth);
+    transform: scale(1.05);
+}
+
+.search-bar {
+    background: var(--white);
+    padding: 15px 25px;
+    border-radius: 50px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.05);
+    border: 1px solid var(--warm-sand);
+}
+
+#searchInput {
+    border: none;
+    background: transparent;
+}
+
+#searchInput:focus {
+    box-shadow: none;
+}
+
+.footer {
+    background-color: var(--nude-beige);
+    color: var(--deep-earth);
+    padding: 60px 0;
+    margin-top: 80px;
+}
+
+/* Custom Utilities */
+.text-terracotta { color: var(--terracotta) !important; }
+.bg-nude { background-color: var(--nude-beige) !important; }
